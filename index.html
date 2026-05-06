@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Palavras do Coração</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d12;
+    --card: #15151e;
+    --border: rgba(255,255,255,0.07);
+    --text: #f0ece8;
+    --muted: rgba(240,236,232,0.45);
+    --accent: #e8a87c;
+    --accent2: #7ca8e8;
+    --accent3: #a87ce8;
+    --accent4: #7ce8a8;
+    --accent5: #e87ca8;
+    --glow: rgba(232,168,124,0.15);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated starfield background */
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(124,168,232,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(168,124,232,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 50% 50%, rgba(232,168,124,0.04) 0%, transparent 70%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  .stars {
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+    overflow:hidden;
+  }
+
+  .star {
+    position:absolute;
+    width:2px;height:2px;
+    border-radius:50%;
+    background:white;
+    opacity:0;
+    animation: twinkle var(--d,3s) var(--delay,0s) infinite;
+  }
+
+  @keyframes twinkle {
+    0%,100%{opacity:0;transform:scale(1);}
+    50%{opacity:var(--op,0.6);transform:scale(1.5);}
+  }
+
+  /* Header */
+  header {
+    position:relative;
+    z-index:10;
+    text-align:center;
+    padding:2.5rem 1rem 1.5rem;
+  }
+
+  header h1 {
+    font-family:'Playfair Display', serif;
+    font-size:clamp(2rem,5vw,3.2rem);
+    font-weight:700;
+    letter-spacing:-0.02em;
+    background: linear-gradient(135deg, #f0ece8 30%, var(--accent) 70%);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+    margin-bottom:0.5rem;
+  }
+
+  header p {
+    color:var(--muted);
+    font-size:0.95rem;
+    font-weight:300;
+    letter-spacing:0.05em;
+  }
+
+  /* Category selector */
+  .categories {
+    position:relative;
+    z-index:10;
+    display:flex;
+    flex-wrap:wrap;
+    gap:0.6rem;
+    justify-content:center;
+    padding:1rem 1.5rem 2rem;
+    max-width:800px;
+    margin:0 auto;
+  }
+
+  .cat-btn {
+    display:flex;
+    align-items:center;
+    gap:0.4rem;
+    padding:0.55rem 1.1rem;
+    border-radius:50px;
+    border:1px solid var(--border);
+    background:var(--card);
+    color:var(--muted);
+    font-family:'DM Sans',sans-serif;
+    font-size:0.85rem;
+    font-weight:500;
+    cursor:pointer;
+    transition:all 0.3s ease;
+    letter-spacing:0.02em;
+    backdrop-filter:blur(10px);
+  }
+
+  .cat-btn:hover {
+    border-color:var(--cat-color, var(--accent));
+    color:var(--cat-color, var(--accent));
+    background:rgba(255,255,255,0.04);
+    transform:translateY(-2px);
+    box-shadow:0 4px 20px rgba(0,0,0,0.3);
+  }
+
+  .cat-btn.active {
+    background: var(--cat-color, var(--accent));
+    border-color:var(--cat-color, var(--accent));
+    color:#0d0d12;
+    font-weight:600;
+    box-shadow:0 0 20px rgba(232,168,124,0.25);
+    transform:translateY(-2px);
+  }
+
+  .cat-btn .icon { font-size:1rem; }
+
+  /* Main card */
+  .stage {
+    position:relative;
+    z-index:10;
+    max-width:680px;
+    margin:0 auto;
+    padding:0 1.5rem 2rem;
+  }
+
+  .word-card {
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:24px;
+    padding:3rem 2.5rem;
+    min-height:280px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+    transition:border-color 0.5s ease, box-shadow 0.5s ease;
+    backdrop-filter:blur(20px);
+  }
+
+  .word-card::before {
+    content:'';
+    position:absolute;
+    inset:0;
+    background: radial-gradient(ellipse at 50% 0%, var(--glow-color, var(--glow)) 0%, transparent 70%);
+    pointer-events:none;
+    transition:opacity 0.5s;
+  }
+
+  .card-category-label {
+    font-size:0.72rem;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    color:var(--cat-color, var(--accent));
+    font-weight:600;
+    margin-bottom:1.5rem;
+    opacity:0;
+    animation:fadeUp 0.5s ease forwards;
+  }
+
+  .word-text {
+    font-family:'Playfair Display',serif;
+    font-size:clamp(1.4rem,4vw,2.1rem);
+    line-height:1.45;
+    font-style:italic;
+    color:var(--text);
+    margin-bottom:1.5rem;
+    opacity:0;
+    animation:fadeUp 0.5s ease 0.1s forwards;
+  }
+
+  .word-author {
+    font-size:0.82rem;
+    color:var(--muted);
+    font-weight:400;
+    letter-spacing:0.04em;
+    opacity:0;
+    animation:fadeUp 0.5s ease 0.2s forwards;
+  }
+
+  .word-author::before { content:'— '; }
+
+  /* Decorative quote marks */
+  .word-card .quote-mark {
+    position:absolute;
+    font-family:'Playfair Display',serif;
+    font-size:8rem;
+    line-height:1;
+    color:var(--cat-color, var(--accent));
+    opacity:0.06;
+    font-style:normal;
+    top:0.5rem;
+    left:1.2rem;
+    pointer-events:none;
+  }
+
+  @keyframes fadeUp {
+    from{opacity:0;transform:translateY(16px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+
+  /* Action buttons */
+  .actions {
+    display:flex;
+    gap:0.8rem;
+    justify-content:center;
+    margin-top:1.8rem;
+    flex-wrap:wrap;
+  }
+
+  .btn {
+    padding:0.7rem 1.6rem;
+    border-radius:50px;
+    border:none;
+    font-family:'DM Sans',sans-serif;
+    font-size:0.88rem;
+    font-weight:500;
+    cursor:pointer;
+    transition:all 0.25s ease;
+    display:flex;
+    align-items:center;
+    gap:0.4rem;
+    letter-spacing:0.02em;
+  }
+
+  .btn-primary {
+    background: var(--cat-color, var(--accent));
+    color:#0d0d12;
+    font-weight:600;
+    box-shadow:0 4px 18px rgba(0,0,0,0.3);
+  }
+
+  .btn-primary:hover {
+    transform:translateY(-2px) scale(1.03);
+    box-shadow:0 6px 24px rgba(0,0,0,0.4);
+    filter:brightness(1.1);
+  }
+
+  .btn-secondary {
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--muted);
+  }
+
+  .btn-secondary:hover {
+    border-color:var(--cat-color, var(--accent));
+    color:var(--cat-color, var(--accent));
+    background:rgba(255,255,255,0.04);
+    transform:translateY(-2px);
+  }
+
+  .btn-fav.active {
+    color: #e87ca8;
+    border-color:#e87ca8;
+  }
+
+  /* Favorites panel */
+  .fav-section {
+    position:relative;
+    z-index:10;
+    max-width:680px;
+    margin:1rem auto 0;
+    padding:0 1.5rem 3rem;
+  }
+
+  .fav-section h3 {
+    font-family:'Playfair Display',serif;
+    font-size:1.1rem;
+    color:var(--muted);
+    margin-bottom:1rem;
+    display:flex;
+    align-items:center;
+    gap:0.5rem;
+  }
+
+  .fav-list {
+    display:flex;
+    flex-direction:column;
+    gap:0.6rem;
+  }
+
+  .fav-item {
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:1rem 1.2rem;
+    font-family:'Playfair Display',serif;
+    font-style:italic;
+    font-size:0.92rem;
+    color:var(--text);
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:0.8rem;
+    animation:fadeUp 0.3s ease forwards;
+    transition:border-color 0.3s;
+  }
+
+  .fav-item:hover { border-color:rgba(255,255,255,0.15); }
+
+  .fav-remove {
+    background:none;
+    border:none;
+    color:var(--muted);
+    cursor:pointer;
+    font-size:1rem;
+    padding:0;
+    flex-shrink:0;
+    transition:color 0.2s;
+  }
+  .fav-remove:hover { color:#e87ca8; }
+
+  .empty-fav {
+    color:var(--muted);
+    font-size:0.85rem;
+    text-align:center;
+    padding:1rem;
+  }
+
+  /* Toast */
+  .toast {
+    position:fixed;
+    bottom:2rem;
+    left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--cat-color, var(--accent));
+    color:#0d0d12;
+    font-weight:600;
+    font-size:0.82rem;
+    padding:0.6rem 1.4rem;
+    border-radius:50px;
+    opacity:0;
+    pointer-events:none;
+    transition:all 0.3s ease;
+    z-index:100;
+    white-space:nowrap;
+    letter-spacing:0.03em;
+  }
+  .toast.show {
+    opacity:1;
+    transform:translateX(-50%) translateY(0);
+  }
+
+  /* Divider */
+  .divider {
+    position:relative;
+    z-index:10;
+    max-width:680px;
+    margin:0 auto;
+    padding:0 1.5rem;
+  }
+  .divider hr {
+    border:none;
+    border-top:1px solid var(--border);
+    margin:0.5rem 0 1.5rem;
+  }
+
+  /* Shake animation for no-more */
+  @keyframes shake {
+    0%,100%{transform:translateX(0);}
+    20%{transform:translateX(-6px);}
+    40%{transform:translateX(6px);}
+    60%{transform:translateX(-4px);}
+    80%{transform:translateX(4px);}
+  }
+  .shake { animation:shake 0.4s ease; }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<header>
+  <h1>✦ Palavras do Coração</h1>
+  <p>escolha uma categoria e inspire-se</p>
+</header>
+
+<div class="categories" id="categories"></div>
+
+<div class="stage">
+  <div class="word-card" id="wordCard">
+    <span class="quote-mark">"</span>
+    <div class="card-category-label" id="cardLabel">MOTIVAÇÃO</div>
+    <div class="word-text" id="wordText">Clique em uma categoria e deixe as palavras chegarem até você.</div>
+    <div class="word-author" id="wordAuthor" style="display:none"></div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary" id="btnNext" onclick="nextPhrase()">✦ Nova frase</button>
+    <button class="btn btn-secondary btn-fav" id="btnFav" onclick="toggleFav()">♡ Favoritar</button>
+    <button class="btn btn-secondary" onclick="copyPhrase()">⎘ Copiar</button>
+  </div>
+</div>
+
+<div class="divider"><hr></div>
+
+<div class="fav-section" id="favSection" style="display:none">
+  <h3>♥ Favoritos</h3>
+  <div class="fav-list" id="favList"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const categories = [
+  {
+    id:'motivacao', label:'Motivação', icon:'🔥', color:'#e8a87c',
+    phrases:[
+      {text:'Você é mais forte do que pensa, mais capaz do que imagina e mais amado do que sente.',author:'Desconhecido'},
+      {text:'Cada novo dia é uma página em branco. Escreva algo bonito.',author:'Desconhecido'},
+      {text:'Não espere por condições perfeitas. Comece onde você está, use o que tem, faça o que pode.',author:'Arthur Ashe'},
+      {text:'A jornada de mil milhas começa com um único passo.',author:'Lao Tsé'},
+      {text:'O sucesso é a soma de pequenos esforços repetidos dia após dia.',author:'Robert Collier'},
+      {text:'Acredite em si mesmo e chegará o dia em que os outros não terão escolha senão acreditar em você.',author:'Cynthia Kersey'},
+      {text:'Não tenha medo de crescer lentamente. Tenha medo de ficar parado.',author:'Provérbio Chinês'},
+      {text:'Sua única limitação é a que você cria em sua mente.',author:'Napoleon Hill'},
+    ]
+  },
+  {
+    id:'bomdia', label:'Bom Dia', icon:'🌅', color:'#f5c842',
+    phrases:[
+      {text:'Bom dia! Que este amanhecer traga luz para todos os seus sonhos e calor para o seu coração.',author:''},
+      {text:'Acorde com gratidão. Há quem sonhou em acordar esta manhã.',author:''},
+      {text:'O sol nasceu de novo para te lembrar: cada dia é uma nova chance de ser feliz.',author:''},
+      {text:'Bom dia! Que sua energia hoje seja tão bonita quanto o amanhecer.',author:''},
+      {text:'Levante-se! Respire fundo. O mundo precisa de você em plena forma hoje.',author:''},
+      {text:'Cada manhã chegamos a um novo lugar. Bom dia!',author:'Gabriel García Márquez'},
+      {text:'A manhã chegou. Com ela, novas possibilidades, novas escolhas, nova vida.',author:''},
+      {text:'Bom dia! Que você encontre alegria nas pequenas coisas de hoje.',author:''},
+    ]
+  },
+  {
+    id:'boatarde', label:'Boa Tarde', icon:'☀️', color:'#f59642',
+    phrases:[
+      {text:'Boa tarde! Que a segunda metade do seu dia seja ainda mais especial que a primeira.',author:''},
+      {text:'O sol ainda brilha. Você ainda tem tempo. Boa tarde!',author:''},
+      {text:'Boa tarde! Que as horas que restam hoje sejam repletas de paz e leveza.',author:''},
+      {text:'Passado o meio-dia, o que importa é o que você ainda vai fazer com o tempo que resta.',author:''},
+      {text:'Boa tarde! Respire. Sorria. Você está indo bem.',author:''},
+      {text:'No meio de cada dificuldade encontra-se uma oportunidade. Boa tarde!',author:'Albert Einstein'},
+      {text:'A tarde é o momento de pausar, refletir e seguir em frente com mais sabedoria.',author:''},
+    ]
+  },
+  {
+    id:'boanoite', label:'Boa Noite', icon:'🌙', color:'#7ca8e8',
+    phrases:[
+      {text:'Boa noite! Que seus sonhos sejam tão bons quanto você merece.',author:''},
+      {text:'Descanse. Você fez o suficiente hoje. Amanhã é um novo começo.',author:''},
+      {text:'Que a noite te traga paz e que o sono restaure sua alma para um novo amanhecer.',author:''},
+      {text:'Feche os olhos com gratidão por mais um dia vivido. Boa noite!',author:''},
+      {text:'A noite é o momento em que o céu conta suas histórias. Boa noite!',author:''},
+      {text:'Que os anjos guardem seus sonhos e a paz ilumine o seu descanso.',author:''},
+      {text:'Boa noite! Entregue suas preocupações ao universo e deixe a leveza chegar.',author:''},
+      {text:'Durma bem. Amanhã você terá outra chance de brilhar.',author:''},
+    ]
+  },
+  {
+    id:'amor', label:'Amor', icon:'❤️', color:'#e87ca8',
+    phrases:[
+      {text:'Amar é encontrar em si mesmo a felicidade do outro.',author:'Gottfried Leibniz'},
+      {text:'O amor não é olhar um para o outro, é olhar juntos na mesma direção.',author:'Antoine de Saint-Exupéry'},
+      {text:'Onde há amor há vida.',author:'Mahatma Gandhi'},
+      {text:'O amor é a única flor que cresce e floresce sem a ajuda das estações.',author:'Khalil Gibran'},
+      {text:'Você é a resposta para perguntas que eu ainda não aprendi a fazer.',author:'Desconhecido'},
+      {text:'Amar é não precisar jamais pedir desculpa.',author:'Erich Segal'},
+      {text:'De tudo ficaram três coisas: a certeza de que estamos sempre começando, a certeza de que precisamos continuar e a certeza de que seremos interrompidos antes de terminar. Portanto devemos fazer o amor sempre.',author:'Fernando Pessoa'},
+      {text:'O coração tem razões que a própria razão desconhece.',author:'Blaise Pascal'},
+    ]
+  },
+  {
+    id:'cantadas', label:'Cantadas', icon:'😏', color:'#a87ce8',
+    phrases:[
+      {text:'Você deve ser ilegal... porque roubar corações é crime.',author:''},
+      {text:'Você tem GPS? Porque me perdi nos seus olhos.',author:''},
+      {text:'Você é wifi? Porque eu sinto conexão.',author:''},
+      {text:'Você é cansativo... fica passando pela minha cabeça o dia todo.',author:''},
+      {text:'Você está no meu coração de aluguel: não paga, mas não sai.',author:''},
+      {text:'Você acredita em amor à primeira vista ou preciso passar de novo?',author:''},
+      {text:'Se beleza fosse crime, você estaria presa há anos.',author:''},
+      {text:'Você é açúcar? Porque adoçou meu dia sem nem tentar.',author:''},
+      {text:'Desculpa, mas você caiu do céu ou pulou do meu coração?',author:''},
+      {text:'Você é tão linda que até meu coração gagejou.',author:''},
+    ]
+  },
+  {
+    id:'amizade', label:'Amizade', icon:'🤝', color:'#7ce8a8',
+    phrases:[
+      {text:'Um amigo é alguém que conhece a música do seu coração e pode cantá-la de volta para você quando você esqueceu a letra.',author:'Donna Roberts'},
+      {text:'Na amizade verdadeira não existe distância — existe saudade.',author:'Desconhecido'},
+      {text:'Amigos são a família que escolhemos.',author:'Edna Buchanan'},
+      {text:'A amizade é o único cimento que jamais manterá o mundo unido.',author:'Woodrow Wilson'},
+      {text:'Feliz é aquele que tem muitos amigos. Mais feliz ainda é quem precisa de poucos.',author:'Desconhecido'},
+      {text:'Um verdadeiro amigo é alguém que está do seu lado quando preferia estar em outro lugar.',author:'Len Wein'},
+      {text:'Amizade não é sobre quem você conhece há mais tempo. É sobre quem veio e nunca te deixou.',author:'Desconhecido'},
+    ]
+  },
+  {
+    id:'reflexao', label:'Reflexão', icon:'🌿', color:'#78d8c8',
+    phrases:[
+      {text:'Conhece-te a ti mesmo.',author:'Sócrates'},
+      {text:'A vida não é medida pelo número de respirações que tomamos, mas pelos momentos que nos tiram o fôlego.',author:'Maya Angelou'},
+      {text:'Seja a mudança que você deseja ver no mundo.',author:'Mahatma Gandhi'},
+      {text:'O que sabemos é uma gota. O que ignoramos é um oceano.',author:'Isaac Newton'},
+      {text:'Não chore porque acabou. Sorria porque aconteceu.',author:'Gabriel García Márquez'},
+      {text:'A vida é o que acontece enquanto você está ocupado fazendo outros planos.',author:'John Lennon'},
+      {text:'Para ter um amanhã diferente, é preciso fazer algo diferente hoje.',author:'Albert Einstein'},
+      {text:'Nem tudo que se enfrenta pode ser modificado, mas nada pode ser modificado até que seja enfrentado.',author:'James Baldwin'},
+    ]
+  },
+];
+
+let currentCat = categories[0];
+let currentIndex = 0;
+let favorites = JSON.parse(localStorage.getItem('palavras_favs') || '[]');
+let usedIndices = [];
+
+// Stars
+(function createStars(){
+  const container = document.getElementById('stars');
+  for(let i=0;i<80;i++){
+    const s = document.createElement('div');
+    s.className='star';
+    s.style.left = Math.random()*100+'%';
+    s.style.top = Math.random()*100+'%';
+    s.style.setProperty('--d', (2+Math.random()*4)+'s');
+    s.style.setProperty('--delay', (Math.random()*5)+'s');
+    s.style.setProperty('--op', (0.3+Math.random()*0.6)+'');
+    container.appendChild(s);
+  }
+})();
+
+// Build category buttons
+(function buildCats(){
+  const container = document.getElementById('categories');
+  categories.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className='cat-btn';
+    btn.innerHTML=`<span class="icon">${cat.icon}</span>${cat.label}`;
+    btn.style.setProperty('--cat-color', cat.color);
+    btn.onclick = () => selectCategory(cat, btn);
+    btn.dataset.id = cat.id;
+    container.appendChild(btn);
+  });
+  // Auto-select first
+  selectCategory(categories[0], container.querySelector('.cat-btn'));
+})();
+
+function selectCategory(cat, btn){
+  currentCat = cat;
+  usedIndices = [];
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.documentElement.style.setProperty('--glow-color', cat.color+'22');
+  document.getElementById('wordCard').style.borderColor = cat.color+'33';
+  document.getElementById('wordCard').style.boxShadow = `0 0 40px ${cat.color}10`;
+  document.getElementById('btnNext').style.background = cat.color;
+  nextPhrase();
+  renderFavs();
+}
+
+function nextPhrase(){
+  const card = document.getElementById('wordCard');
+  const phrases = currentCat.phrases;
+
+  if(usedIndices.length >= phrases.length) usedIndices = [];
+
+  let idx;
+  do { idx = Math.floor(Math.random()*phrases.length); }
+  while(usedIndices.includes(idx) && usedIndices.length < phrases.length);
+  usedIndices.push(idx);
+  currentIndex = idx;
+
+  const phrase = phrases[idx];
+
+  // Animate out then in
+  card.style.opacity='0';
+  card.style.transform='translateY(8px)';
+  card.style.transition='all 0.25s ease';
+
+  setTimeout(() => {
+    document.getElementById('cardLabel').textContent = currentCat.icon+' '+currentCat.label.toUpperCase();
+    document.getElementById('cardLabel').style.color = currentCat.color;
+    document.getElementById('wordText').textContent = `"${phrase.text}"`;
+    const authorEl = document.getElementById('wordAuthor');
+    if(phrase.author){
+      authorEl.textContent = phrase.author;
+      authorEl.style.display='';
+    } else {
+      authorEl.style.display='none';
+    }
+
+    // Restart animations
+    ['cardLabel','wordText','wordAuthor'].forEach(id=>{
+      const el = document.getElementById(id);
+      el.style.animation='none';
+      el.offsetHeight;
+      el.style.animation='';
+    });
+
+    card.style.opacity='1';
+    card.style.transform='translateY(0)';
+
+    updateFavBtn();
+  },250);
+}
+
+function getCurrentPhrase(){
+  return currentCat.phrases[currentIndex];
+}
+
+function toggleFav(){
+  const phrase = getCurrentPhrase();
+  const key = currentCat.id+'::'+phrase.text;
+  const existing = favorites.findIndex(f=>f.key===key);
+
+  if(existing>=0){
+    favorites.splice(existing,1);
+    showToast('Removido dos favoritos');
+  } else {
+    favorites.unshift({key, text:phrase.text, author:phrase.author, cat:currentCat.label, icon:currentCat.icon, color:currentCat.color});
+    showToast('Adicionado aos favoritos ♥');
+  }
+
+  localStorage.setItem('palavras_favs', JSON.stringify(favorites));
+  updateFavBtn();
+  renderFavs();
+}
+
+function updateFavBtn(){
+  const phrase = getCurrentPhrase();
+  const key = currentCat.id+'::'+phrase.text;
+  const btn = document.getElementById('btnFav');
+  const isFav = favorites.some(f=>f.key===key);
+  btn.textContent = isFav ? '♥ Favoritado' : '♡ Favoritar';
+  btn.classList.toggle('active', isFav);
+  btn.style.borderColor = isFav ? '#e87ca8' : '';
+  btn.style.color = isFav ? '#e87ca8' : '';
+}
+
+function copyPhrase(){
+  const phrase = getCurrentPhrase();
+  let txt = `"${phrase.text}"`;
+  if(phrase.author) txt += `\n— ${phrase.author}`;
+  navigator.clipboard.writeText(txt).then(()=>showToast('Copiado! ✓')).catch(()=>{
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value=txt; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    showToast('Copiado! ✓');
+  });
+}
+
+function renderFavs(){
+  const section = document.getElementById('favSection');
+  const list = document.getElementById('favList');
+
+  if(favorites.length===0){
+    section.style.display='none';
+    return;
+  }
+
+  section.style.display='';
+  list.innerHTML='';
+  favorites.forEach((fav,i)=>{
+    const item = document.createElement('div');
+    item.className='fav-item';
+    item.style.borderLeftColor = fav.color;
+    item.style.borderLeftWidth = '3px';
+    item.innerHTML=`
+      <div>
+        <span style="font-size:0.7rem;letter-spacing:0.1em;color:${fav.color};font-family:'DM Sans';font-style:normal;font-weight:600">${fav.icon} ${fav.cat.toUpperCase()}</span><br>
+        "${fav.text}"${fav.author?`<br><span style="font-family:'DM Sans';font-style:normal;font-size:0.75rem;color:rgba(240,236,232,0.4)">— ${fav.author}</span>`:''}
+      </div>
+      <button class="fav-remove" onclick="removeFav(${i})" title="Remover">✕</button>
+    `;
+    list.appendChild(item);
+  });
+}
+
+function removeFav(i){
+  favorites.splice(i,1);
+  localStorage.setItem('palavras_favs',JSON.stringify(favorites));
+  updateFavBtn();
+  renderFavs();
+  showToast('Removido ✓');
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent=msg;
+  t.style.background = currentCat.color;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+// Keyboard shortcut
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space'||e.code==='ArrowRight'){e.preventDefault();nextPhrase();}
+  if(e.code==='KeyF') toggleFav();
+  if(e.code==='KeyC') copyPhrase();
+});
+
+renderFavs();
+</script>
+</body>
+</html>
